@@ -8,6 +8,7 @@ import '../app_config.dart';
 import '../audio/sfx.dart';
 import '../services/auth_service.dart';
 import '../services/cloud_save.dart';
+import '../services/social.dart';
 import '../state/profile.dart';
 
 /// Shared services passed down to every screen.
@@ -22,6 +23,15 @@ class AppServices {
   AppServices(this.profile, this.sfx, this.auth);
 
   Future<void> save() => repo.save(profile.toJson());
+
+  SocialService? _social;
+
+  /// Leaderboards and friends for the signed-in player.
+  SocialService get social {
+    final uid = auth.uid;
+    if (_social?.uid != uid) _social = SocialService(uid);
+    return _social!;
+  }
 
   /// Loads the signed-in account's progress and starts watching its premium
   /// status. Safe to call again for the same account.

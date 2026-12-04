@@ -4,6 +4,7 @@ rules_version = '2';
 //
 //   saves/{uid}         private save game, only its owner can read/write
 //   players/{uid}       public player card (leaderboards, friends); owner writes
+//   friendRequests/{from}_{to}, friends/{uid}/list/{other}   friends system
 //   entitlements/{uid}  premium status. NO client can write it, so only the
 //                       game owner can grant premium, in the Firebase console
 //                       (Firestore > entitlements > document id = the player's
@@ -27,6 +28,39 @@ service cloud.firestore {
         && request.resource.data.name is string
         && request.resource.data.name.size() <= 20
         && !('premium' in request.resource.data);
+    }
+
+    // Pending friend request, id "{from}_{to}". Only the two players involved
+    // can see it; only the sender can create it, either side can remove it.
+    match /friendRequests/{id} {
+      // (resource == null lets a player check whether a request exists)
+      allow read: if request.auth != null
+        && (resource == null || resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      allow create: if request.auth != null
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && id == request.auth.uid + '_' + request.resource.data.to
+        && request.resource.data.fromName is string
+        && request.resource.data.fromName.size() <= 20
+        && exists(/databases/$(database)/documents/players/$(request.resource.data.to));
+      allow delete: if request.auth != null
+        && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+    }
+
+    // Accepted friendships, stored on both sides: friends/{owner}/list/{other}.
+    // Written only when accepting a pending request from the other player.
+    match /friends/{owner}/list/{other} {
+      allow read: if isOwner(owner);
+      allow create: if request.auth != null && (
+        // the accepting player adds the requester to their own list...
+        (request.auth.uid == owner
+          && exists(/databases/$(database)/documents/friendRequests/$(other + '_' + owner)))
+        // ...and adds themselves to the requester's list
+        || (request.auth.uid == other
+          && exists(/databases/$(database)/documents/friendRequests/$(owner + '_' + other))));
+      // either friend can end the friendship
+      allow delete: if request.auth != null && (request.auth.uid == owner || request.auth.uid == other);
     }
 
     match /entitlements/{uid} {

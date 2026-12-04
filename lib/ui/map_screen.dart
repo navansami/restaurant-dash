@@ -3,9 +3,11 @@ import 'package:flutter/material.dart';
 import '../app_config.dart';
 import '../data/levels.dart';
 import '../state/profile.dart';
+import '../services/social.dart';
 import 'account_panel.dart';
 import 'common.dart';
 import 'game_screen.dart';
+import 'social_panels.dart';
 
 /// The rags-to-riches journey: all 10 businesses, stars earned and the
 /// Mogul Points prestige tree.
@@ -20,6 +22,10 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   bool _showPerks = false;
   bool _showAccount = false;
+  bool _showRankings = false;
+  bool _showFriends = false;
+
+  void _openFriends() => setState(() => _showFriends = true);
 
   Profile get profile => widget.app.profile;
 
@@ -95,20 +101,34 @@ class _MapScreenState extends State<MapScreen> {
           Positioned(
             left: 50,
             right: 50,
-            bottom: 40,
-            child: Text(
-              'Grow each business until its value hits the target, then SELL it to unlock the next. '
-              'Selling earns Mogul Points for permanent perks. Bronze: sell. Silver: 4.2+ rating. '
-              'Gold: 4.7+ rating within the par days.',
-              textAlign: TextAlign.center,
-              style: fun(22, color: Colors.white70, weight: FontWeight.w500),
-            ),
+            bottom: 34,
+            child: Row(children: [
+              ChunkyButton(
+                label: 'Rankings',
+                icon: Icons.emoji_events_rounded,
+                color: const Color(0xFFFFB703),
+                fontSize: 24,
+                onTap: () => setState(() => _showRankings = true),
+              ),
+              const SizedBox(width: 16),
+              _friendsButton(),
+              const SizedBox(width: 30),
+              Expanded(
+                child: Text(
+                  'Grow each business until its value hits the target, then SELL it to unlock the next. '
+                  'Bronze: sell. Silver: 4.2+ rating. Gold: 4.7+ rating within the par days.',
+                  style: fun(19, color: Colors.white70, weight: FontWeight.w500),
+                ),
+              ),
+            ]),
           ),
           if (_showPerks)
             _PerkTree(
               app: widget.app,
               onClose: () => setState(() => _showPerks = false),
             ),
+          if (_showRankings) RankingsPanel(app: widget.app, onClose: () => setState(() => _showRankings = false)),
+          if (_showFriends) FriendsPanel(app: widget.app, onClose: () => setState(() => _showFriends = false)),
           if (_showAccount)
             AccountPanel(
               app: widget.app,
@@ -118,6 +138,40 @@ class _MapScreenState extends State<MapScreen> {
       ),
     );
   }
+}
+
+extension on _MapScreenState {
+  Widget _friendsButton() => StreamBuilder<List<FriendRequest>>(
+        stream: widget.app.social.incoming(),
+        builder: (context, snap) {
+          final n = snap.data?.length ?? 0;
+          return Stack(clipBehavior: Clip.none, children: [
+            ChunkyButton(
+              label: 'Friends',
+              icon: Icons.group_rounded,
+              color: const Color(0xFF00A6FB),
+              fontSize: 24,
+              onTap: _openFriends,
+            ),
+            if (n > 0)
+              Positioned(
+                right: -10,
+                top: -12,
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE63946),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 3),
+                  ),
+                  child: Text('$n', style: fun(18)),
+                ),
+              ),
+          ]);
+        },
+      );
 }
 
 class _LevelCard extends StatelessWidget {

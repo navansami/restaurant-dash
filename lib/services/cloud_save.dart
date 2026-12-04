@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../state/profile.dart';
+import 'social.dart';
 
 /// Saves the profile to Firestore under the signed-in account, with a local
 /// copy so the game still loads offline. Whichever copy is newer wins.
@@ -68,14 +69,14 @@ class CloudSaveRepository implements SaveRepository {
         'savedAt': stamped['savedAt'],
         'updatedAt': FieldValue.serverTimestamp(),
       });
-    final card = publicCard(data);
+    final card = publicCard(uid, data);
     if (card != null) batch.set(_playerDoc, card);
     // Don't hold up the game on the network; Firestore retries on its own.
     unawaited(batch.commit().catchError((Object e) => debugPrint('Cloud save failed: $e')));
   }
 
   /// What other players can see about this player.
-  static Map<String, dynamic>? publicCard(Map<String, dynamic> data) {
+  static Map<String, dynamic>? publicCard(String uid, Map<String, dynamic> data) {
     final name = (data['name'] as String? ?? '').trim();
     if (name.isEmpty) return null;
     final stars = (data['stars'] as Map? ?? {}).values.fold<int>(0, (a, b) => a + (b as int));
@@ -83,6 +84,8 @@ class CloudSaveRepository implements SaveRepository {
     return {
       'name': name,
       'nameLower': name.toLowerCase(),
+      'code': friendCodeFor(uid),
+      'stars': data['stars'] ?? const {},
       'totalStars': stars,
       'levelsSold': (data['stars'] as Map? ?? {}).length,
       'bestSaleTotal': sales,
