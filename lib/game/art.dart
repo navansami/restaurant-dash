@@ -5,6 +5,7 @@ import 'dart:ui';
 import 'package:flame/cache.dart';
 import 'package:flame/components.dart';
 
+import '../data/hotdog_content.dart';
 import 'paint_utils.dart';
 
 /// Painted art for a level. When present, it replaces the code-drawn
@@ -12,34 +13,66 @@ import 'paint_utils.dart';
 /// the background covers the 1600x900 core view.
 class LevelArt {
   final Image background;
-  final Image cart;
+
+  /// Cart art per business tier (1-4); all share the same layout.
+  final List<Image> carts;
   final Image chef;
   final Image counter;
   final List<Image> people;
+  final Map<String, Image> staff; // cook, server, fizz
+  final Map<Item, Image> items;
+  final Image sausageRaw, sausageGrilled, sausageBurnt;
+  final Image fountain, chiliPot;
+  final List<Image> moods; // happy, neutral, worried, angry
+  final List<Image> cars; // [0] drives toward the bottom-right, [1] toward the top-left
 
-  LevelArt(this.background, this.cart, this.chef, this.counter, this.people);
+  LevelArt._(this.background, this.carts, this.chef, this.counter, this.people, this.staff, this.items,
+      this.sausageRaw, this.sausageGrilled, this.sausageBurnt, this.fountain, this.chiliPot, this.moods, this.cars);
+
+  Image cartFor(int tier) => carts[(tier - 1).clamp(0, carts.length - 1)];
+
+  static Future<LevelArt?> loadLevel1(Images images) async {
+    Future<Image> l(String f) => images.load(f);
+    try {
+      final r = await Future.wait([
+        l('l1_background.jpg'), // 0
+        l('l1_cart.webp'), l('l1_cart_t2.webp'), l('l1_cart_t3.webp'), l('l1_cart_t4.webp'), // 1-4
+        l('chef.webp'), l('l1_counter.webp'), // 5-6
+        for (var i = 0; i < 12; i++) l('person$i.webp'), // 7-18
+        l('staff_cook.webp'), l('staff_server.webp'), l('staff_fizz.webp'), // 19-21
+        l('food_hotdog.webp'), l('food_soda.webp'), l('food_chilidog.webp'), // 22-24
+        l('food_raw.webp'), l('food_grilled.webp'), l('food_burnt.webp'), // 25-27
+        l('prop_fountain.webp'), l('prop_chili.webp'), // 28-29
+        l('mood_happy.webp'), l('mood_neutral.webp'), l('mood_worried.webp'), l('mood_angry.webp'), // 30-33
+        l('car_red.webp'), l('car_van.webp'), // 34-35
+      ]);
+      final art = LevelArt._(
+        r[0], r.sublist(1, 5), r[5], r[6], r.sublist(7, 19),
+        {'cook': r[19], 'server': r[20], 'fizz': r[21]},
+        {Item.hotdog: r[22], Item.soda: r[23], Item.chiliDog: r[24]},
+        r[25], r[26], r[27], r[28], r[29], r.sublist(30, 34), r.sublist(34, 36),
+      );
+      itemArt = art.items;
+      return art;
+    } catch (_) {
+      itemArt = const {};
+      return null; // fall back to code-drawn art
+    }
+  }
 
   // Street layout for this background (floor units; see customers.dart).
   static const sidewalkV = 385.0;
   static const queueV = 295.0;
 
-  /// The owner chef stands behind the griddle.
+  /// Where people stand (floor u, v). The owner chef is behind the griddle,
+  /// the cook beside them, the server behind the table, the soda helper
+  /// behind the fountain.
   static const chefUV = (-130.0, -10.0);
+  static const staffUV = {'cook': (50.0, -250.0), 'server': (185.0, -285.0), 'fizz': (330.0, -330.0)};
 
-  static Future<LevelArt?> loadLevel1(Images images) async {
-    try {
-      final loaded = await Future.wait([
-        images.load('l1_background.jpg'),
-        images.load('l1_cart.webp'),
-        images.load('chef.webp'),
-        images.load('l1_counter.webp'),
-        for (var i = 0; i < 4; i++) images.load('person$i.webp'),
-      ]);
-      return LevelArt(loaded[0], loaded[1], loaded[2], loaded[3], loaded.sublist(4));
-    } catch (_) {
-      return null; // fall back to code-drawn art
-    }
-  }
+  /// The soda fountain stands to the right of the serving table.
+  static const fountainFeet = Offset(1350, 530);
+  static const fountainHeight = 175.0;
 
   // ------------------------------------------------------------ the cart
   // The cart image is 1024x1024; these are measured in its pixels.
@@ -107,6 +140,16 @@ class LevelArt {
     c.restore();
   }
 
+  /// Draws [img] scaled to fit a [box]-sized square, centred at [center].
+  static void drawFitted(Canvas c, Image img, Offset center, double box, {double opacity = 1}) {
+    final k = box / max(img.width, img.height);
+    final w = img.width * k, h = img.height * k;
+    final paint = Paint()..filterQuality = FilterQuality.medium;
+    if (opacity < 1) paint.color = Color.fromRGBO(0, 0, 0, opacity);
+    c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Rect.fromCenter(center: center, width: w, height: h), paint);
+  }
+
   /// Draws a sprite with its feet at [feet], [height] world units tall.
   static void drawSprite(Canvas c, Image img, Offset feet, double height,
       {bool flip = false, double tilt = 0, Paint? paint}) {
@@ -138,4 +181,55 @@ class ArtBackdrop extends Component {
       Paint()..filterQuality = FilterQuality.medium,
     );
   }
+}
+
+/// Painted cars driving along the road in the background.
+class TrafficArt extends Component {
+  final List<Image> cars;
+  final _rnd = Random();
+  final _active = <_Car>[];
+  double _next = 2;
+
+  // The road's centre line in world units (from the painted background).
+  static const _a = Offset(16, 656), _b = Offset(547, 890);
+
+  TrafficArt(this.cars) : super(priority: 1 << 17);
+
+  @override
+  void update(double dt) {
+    _next -= dt;
+    if (_next <= 0) {
+      _next = 4 + _rnd.nextDouble() * 6;
+      final down = _rnd.nextBool();
+      _active.add(_Car(down ? 0 : 1, down ? -0.6 : 1.6, (down ? 1 : -1) * (0.11 + _rnd.nextDouble() * 0.05)));
+    }
+    for (final car in _active) {
+      car.t += car.speed * dt;
+    }
+    _active.removeWhere((car) => car.t < -0.8 || car.t > 1.8);
+  }
+
+  @override
+  void render(Canvas c) {
+    final dir = _b - _a;
+    final normal = Offset(-dir.dy, dir.dx) / dir.distance;
+    for (final car in _active) {
+      // the car heading down-right uses the near lane, the van the far lane
+      final lane = car.image == 0 ? 42.0 : -40.0;
+      final p = _a + dir * car.t + normal * lane;
+      final img = cars[car.image];
+      c.drawOval(Rect.fromCenter(center: p + const Offset(0, -6), width: 150, height: 40),
+          Paint()
+            ..color = const Color(0x40000000)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+      LevelArt.drawSprite(c, img, p, 115);
+    }
+  }
+}
+
+class _Car {
+  final int image;
+  double t;
+  final double speed;
+  _Car(this.image, this.t, this.speed);
 }

@@ -176,7 +176,12 @@ class _LevelCard extends StatelessWidget {
                     shape: BoxShape.circle,
                     boxShadow: [BoxShadow(color: t.accent.withValues(alpha: 0.6), blurRadius: 24)],
                   ),
-                  child: Icon(level.icon, size: 80, color: t.accent),
+                  child: level.art != null
+                      ? Padding(
+                          padding: const EdgeInsets.all(8),
+                          child: ArtIcon(level.art!, size: 114, fallback: Icon(level.icon, size: 80, color: t.accent)),
+                        )
+                      : Icon(level.icon, size: 80, color: t.accent),
                 ),
               ),
               const SizedBox(height: 18),

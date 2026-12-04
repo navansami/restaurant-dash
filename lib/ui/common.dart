@@ -265,3 +265,22 @@ class TitleText extends StatelessWidget {
     );
   }
 }
+
+/// A painted art image from assets/art/ (e.g. 'food_hotdog'), or [fallback]
+/// if it is missing.
+class ArtIcon extends StatelessWidget {
+  final String name;
+  final double size;
+  final Widget fallback;
+  const ArtIcon(this.name, {super.key, this.size = 48, required this.fallback});
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        'assets/art/$name.webp',
+        width: size,
+        height: size,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        errorBuilder: (_, _, _) => fallback,
+      );
+}

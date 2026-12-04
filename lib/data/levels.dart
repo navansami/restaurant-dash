@@ -35,6 +35,9 @@ class LevelDef {
   final bool playable;
   final LevelTheme theme;
 
+  /// Painted picture for the level card (in assets/art/), if there is one.
+  final String? art;
+
   const LevelDef({
     required this.number,
     required this.business,
@@ -46,6 +49,7 @@ class LevelDef {
     required this.parDays,
     required this.theme,
     this.playable = false,
+    this.art,
   });
 }
 
@@ -57,6 +61,7 @@ const levels = <LevelDef>[
     location: 'Sunny Street Corner',
     tagline: 'One cart, one grill, one dream.',
     icon: Icons.fastfood,
+    art: 'l1_cart',
     targetValuation: 6000,
     startCash: 40,
     parDays: 30,

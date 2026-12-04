@@ -304,6 +304,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
 
   Widget _supplies() {
     final icons = {Supply.dogs: Icons.lunch_dining, Supply.cups: Icons.local_drink, Supply.chili: Icons.soup_kitchen};
+    const art = {Supply.dogs: 'food_hotdog', Supply.cups: 'food_soda', Supply.chili: 'prop_chili'};
     return Row(
       children: [
         for (final s in Supply.values)
@@ -313,7 +314,7 @@ class _GameScreenState extends State<GameScreen> with WidgetsBindingObserver {
               child: Pill(
                 color: (biz.stock[s] ?? 0) <= 3 ? const Color(0xF0C1121F) : const Color(0xE6241A4A),
                 child: Row(children: [
-                  Icon(icons[s], color: Colors.white, size: 34),
+                  ArtIcon(art[s]!, size: 46, fallback: Icon(icons[s], color: Colors.white, size: 34)),
                   const SizedBox(width: 8),
                   Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(s.label, style: fun(16, color: Colors.white70)),
@@ -604,6 +605,13 @@ class _ShopPanelState extends State<_ShopPanel> {
     );
   }
 
+  /// Painted pictures for shop items (others use their icon).
+  static const _upgradeArt = {
+    'tier2': 'l1_cart_t2', 'tier3': 'l1_cart_t3', 'tier4': 'l1_cart_t4',
+    'cook': 'staff_cook', 'server': 'staff_server', 'fizz': 'staff_fizz',
+    'grill': 'food_grilled', 'counter': 'l1_counter', 'premium': 'food_chilidog',
+  };
+
   Widget _card(UpgradeDef u) {
     final biz = widget.biz;
     final visible = biz.isVisible(u);
@@ -631,7 +639,12 @@ class _ShopPanelState extends State<_ShopPanel> {
             color: lockText != null ? Colors.white12 : const Color(0xFFFF8800),
             shape: BoxShape.circle,
           ),
-          child: Icon(lockText != null ? Icons.lock : u.icon, color: Colors.white, size: 34),
+          child: lockText == null && _upgradeArt.containsKey(u.id)
+              ? Padding(
+                  padding: const EdgeInsets.all(5),
+                  child: ArtIcon(_upgradeArt[u.id]!, size: 54, fallback: Icon(u.icon, color: Colors.white, size: 34)),
+                )
+              : Icon(lockText != null ? Icons.lock : u.icon, color: Colors.white, size: 34),
         ),
         const SizedBox(width: 16),
         Expanded(

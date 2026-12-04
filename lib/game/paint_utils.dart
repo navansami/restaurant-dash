@@ -15,6 +15,9 @@ Offset iso(double u, double v, [double h = 0]) =>
     Offset(isoOrigin.dx + u - v, isoOrigin.dy + (u + v) * 0.5 - h);
 
 /// Draw order for something standing at (u, v): further forward = higher.
+/// Draw order for something whose feet are at world height [y].
+int depthAtY(double y) => ((y - 470) * 20).round();
+
 int depthOf(double u, double v) => ((u + v) * 10).round();
 
 Color shade(Color c, double amount) {
@@ -141,8 +144,19 @@ void _capsule(Canvas c, Offset center, double w, double h, Color color, {double 
   c.restore();
 }
 
+/// Painted item images, set when a level's art loads (empty = draw in code).
+Map<Item, Image> itemArt = const {};
+
 /// Draws a menu item centered at [p]. [s] = 1 is about 64px wide.
 void drawItem(Canvas c, Item item, Offset p, {double s = 1}) {
+  final img = itemArt[item];
+  if (img != null) {
+    final box = (item == Item.soda ? 62 : 76) * s;
+    final k = box / (img.width > img.height ? img.width : img.height);
+    c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Rect.fromCenter(center: p, width: img.width * k, height: img.height * k), Paint()..filterQuality = FilterQuality.medium);
+    return;
+  }
   c.save();
   c.translate(p.dx, p.dy);
   c.scale(s);

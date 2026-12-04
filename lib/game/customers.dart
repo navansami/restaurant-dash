@@ -35,7 +35,7 @@ class Customer extends PositionComponent with TapCallbacks, HasGameReference<Dou
   double _shake = 0;
   double _hop = 0;
   bool _facingLeft = false;
-  final int sprite = Random().nextInt(4);
+  final int sprite = Random().nextInt(1 << 20);
 
   Customer({required this.look, required this.order, required this.spot, required this.state, required this.uv})
       : speed = 150 + Random().nextDouble() * 50,
@@ -154,16 +154,28 @@ class Customer extends PositionComponent with TapCallbacks, HasGameReference<Dou
       final step = walking ? sin(_walk) : 0.0;
       // soft shadow
       c.drawOval(Rect.fromCenter(center: feet, width: 64, height: 16), fill(const Color(0x33000000)));
-      final angry = mood == Mood.angry || mood == Mood.worried;
-      LevelArt.drawSprite(c, art.people[sprite], feet + Offset(0, hop - step.abs() * 5), h,
+      LevelArt.drawSprite(c, art.people[sprite % art.people.length], feet + Offset(0, hop - step.abs() * 5), h,
           flip: _facingLeft,
           tilt: step * 0.04,
           paint: Paint()
             ..filterQuality = FilterQuality.medium
-            ..colorFilter = angry
-                ? ColorFilter.mode(
-                    Color.fromRGBO(255, 60, 60, mood == Mood.angry ? 0.35 : 0.15), BlendMode.srcATop)
+            ..colorFilter = mood == Mood.angry
+                ? const ColorFilter.mode(Color.fromRGBO(255, 60, 60, 0.22), BlendMode.srcATop)
                 : null);
+      // mood face: beside the order bubble while waiting, over the head when leaving
+      final face = switch (mood) {
+        Mood.happy => art.moods[0],
+        Mood.neutral => art.moods[1],
+        Mood.worried => art.moods[2],
+        Mood.angry => art.moods[3],
+      };
+      if (state == CustomerState.waiting || state == CustomerState.leavingHappy || state == CustomerState.leavingAngry) {
+        final waiting = state == CustomerState.waiting;
+        final w = 24.0 + order.length * 58;
+        final at = waiting ? Offset(size.x / 2 - w / 2 - 20, size.y - h - 48) : Offset(size.x / 2, size.y - h - 24 + hop);
+        final pulse = mood == Mood.worried || mood == Mood.angry ? 1 + 0.08 * sin(_walk + patience * 8) : 1.0;
+        LevelArt.drawFitted(c, face, at, 44 * pulse);
+      }
     } else {
       drawPerson(c, feet, look, walk: _path.isEmpty ? 0 : _walk, mood: mood, bob: hop);
     }

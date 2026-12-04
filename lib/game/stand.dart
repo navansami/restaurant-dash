@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
+import 'package:flutter/animation.dart' show Curves;
 
 import '../data/hotdog_content.dart';
 import 'art.dart';
@@ -86,7 +87,8 @@ class CartBody extends Component with HasGameReference<DoughGame> {
         ..color = const Color(0x55000000)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
     );
-    c.drawImageRect(art.cart, Rect.fromLTWH(0, 0, art.cart.width.toDouble(), art.cart.height.toDouble()), r,
+    final img = art.cartFor(tier);
+    c.drawImageRect(img, Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()), r,
         Paint()..filterQuality = FilterQuality.medium);
     final title = "${game.profile.name.toUpperCase()}'S ${tier >= 3 ? 'GOURMET ' : ''}DOGS";
     art.drawCartTitle(c, title, deluxe ? const Color(0xFFB8860B) : const Color(0xFFD62828));
@@ -300,6 +302,19 @@ class GrillSlot extends PositionComponent with TapCallbacks, HasGameReference<Do
           fill(Color.fromRGBO(255, 214, 10, 0.35 + 0.3 * pulse)));
     }
     final cooked = state == GrillState.cooking ? cookProgress : 1.0;
+    final art = game.art;
+    if (art != null) {
+      final at = center + const Offset(0, -4);
+      if (state == GrillState.burnt) {
+        LevelArt.drawFitted(c, art.sausageBurnt, at, 80);
+      } else {
+        // raw fades into grilled as it cooks
+        LevelArt.drawFitted(c, art.sausageRaw, at, 80);
+        if (cooked > 0) LevelArt.drawFitted(c, art.sausageGrilled, at, 80, opacity: Curves.easeIn.transform(cooked));
+      }
+      _rings(c, center);
+      return;
+    }
     final sausage = state == GrillState.burnt ? const Color(0xFF2B2B2B) : sausageColor(cooked);
     final rr = RRect.fromRectAndRadius(Rect.fromCenter(center: center + const Offset(0, -4), width: 70, height: 18),
         const Radius.circular(9));
@@ -319,6 +334,10 @@ class GrillSlot extends PositionComponent with TapCallbacks, HasGameReference<Do
         c.drawLine(center + Offset(i * 11.0 - 3, -10), center + Offset(i * 11.0 + 3, 2), mark);
       }
     }
+    _rings(c, center);
+  }
+
+  void _rings(Canvas c, Offset center) {
     if (state == GrillState.cooking) {
       drawRing(c, center + const Offset(0, -46), 15, cookProgress, const Color(0xFF80ED99));
     } else if (state == GrillState.ready) {
@@ -335,12 +354,16 @@ class Fountain extends PositionComponent with TapCallbacks, HasGameReference<Dou
   bool holding = false;
   double t = 0;
 
-  Fountain()
+  final LevelArt? art;
+
+  Fountain({this.art})
       : super(
-          position: Vector2(iso(-275, 0, counterTop + 50).dx, iso(-275, 0, counterTop + 50).dy),
-          size: Vector2(140, 170),
+          position: art != null
+              ? Vector2(LevelArt.fountainFeet.dx, LevelArt.fountainFeet.dy - LevelArt.fountainHeight / 2)
+              : Vector2(iso(-275, 0, counterTop + 50).dx, iso(-275, 0, counterTop + 50).dy),
+          size: art != null ? Vector2(120, LevelArt.fountainHeight) : Vector2(140, 170),
           anchor: Anchor.center,
-          priority: depthOf(-270, 0) + 1,
+          priority: art != null ? depthAtY(LevelArt.fountainFeet.dy) : depthOf(-270, 0) + 1,
         );
 
   int get pending => (pouring || holding) ? 1 : 0;
@@ -373,6 +396,28 @@ class Fountain extends PositionComponent with TapCallbacks, HasGameReference<Dou
 
   @override
   void render(Canvas c) {
+    final a = art;
+    if (a != null) {
+      final feet = Offset(size.x / 2, size.y);
+      c.drawOval(Rect.fromCenter(center: feet + const Offset(0, -4), width: 110, height: 26),
+          Paint()
+            ..color = const Color(0x44000000)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
+      LevelArt.drawSprite(c, a.fountain, feet, size.y);
+      // the cup sits on the drip tray under the taps
+      final tray = Offset(size.x * 0.5, size.y * 0.53);
+      if (pouring) {
+        c.drawLine(tray + const Offset(0, -30), tray + const Offset(0, -6),
+            Paint()
+              ..color = const Color(0xCC6F1D1B)
+              ..strokeWidth = 5);
+        drawItem(c, Item.soda, tray, s: 0.55);
+        drawRing(c, tray + const Offset(58, -40), 13, t / game.biz.pourTime, const Color(0xFF80ED99));
+      } else if (holding) {
+        drawItem(c, Item.soda, tray, s: 0.55);
+      }
+      return;
+    }
     final cup = iso(-274, 34, counterTop) - Offset(position.x - size.x / 2, position.y - size.y / 2);
     if (pouring) {
       c.drawLine(
@@ -414,6 +459,11 @@ class ChiliPot extends PositionComponent with TapCallbacks, HasGameReference<Dou
 
   @override
   void render(Canvas c) {
+    final art = game.art;
+    if (art != null) {
+      LevelArt.drawSprite(c, art.chiliPot, Offset(size.x / 2, size.y + 8), 96);
+      return;
+    }
     final o = Offset(size.x / 2, size.y / 2 + 6);
     c.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: o + const Offset(0, 10), width: 64, height: 40),
         const Radius.circular(10)), fill(const Color(0xFF495057)));
@@ -434,10 +484,13 @@ class Worker extends Component with HasGameReference<DoughGame> {
   final PersonLook look;
   final bool chef;
   final String? nameTag;
+
+  /// cook, server or fizz for hired helpers; null for the owner.
+  final String? role;
   double _bounce = 0;
   double _t = Random().nextDouble() * 5;
 
-  Worker(this.u, this.v, this.look, {this.chef = false, this.nameTag}) : super(priority: depthOf(u, v));
+  Worker(this.u, this.v, this.look, {this.chef = false, this.nameTag, this.role}) : super(priority: depthOf(u, v));
 
   void work() => _bounce = 1;
 
@@ -454,11 +507,12 @@ class Worker extends Component with HasGameReference<DoughGame> {
     final art = game.art;
     final height = chef ? 250.0 : 215.0;
     if (art != null) {
-      LevelArt.drawSprite(c, art.chef, iso(u, v) + Offset(0, hop + breathe), height * (1 + breathe / 300));
+      final img = role != null ? art.staff[role] ?? art.chef : art.chef;
+      LevelArt.drawSprite(c, img, iso(u, v) + Offset(0, hop + breathe), height * (1 + breathe / 300));
     } else {
       drawPerson(c, iso(u, v), look, chef: chef, apron: !chef, mood: Mood.happy, bob: hop + breathe);
     }
-    if (nameTag != null) {
+    if (nameTag != null && art == null) {
       final head = iso(u, v) +
           (art != null ? Offset(-height * 0.42, -height * 0.86) : Offset(0, (chef ? -230 : -190) * look.scale)) +
           Offset(0, hop);

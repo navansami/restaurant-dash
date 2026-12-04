@@ -99,7 +99,7 @@ class DoughGame extends FlameGame {
     sidewalkV = a != null ? LevelArt.sidewalkV : 340;
     queueV = a != null ? LevelArt.queueV : 210;
     if (a != null) {
-      world.addAll([ArtBackdrop(a.background), CartBody(), CounterTable(), _HintArrow()]);
+      world.addAll([ArtBackdrop(a.background), TrafficArt(a.cars), CartBody(), CounterTable(), _HintArrow()]);
     } else {
       world.addAll([
         Backdrop(theme),
@@ -144,9 +144,14 @@ class DoughGame extends FlameGame {
       counter.add(null);
     }
     if (biz.tier >= 2 && fountain == null) {
-      _sodaTable = SodaTable();
-      fountain = Fountain();
-      world.addAll([_sodaTable!, fountain!]);
+      if (art != null) {
+        fountain = Fountain(art: art);
+        world.add(fountain!);
+      } else {
+        _sodaTable = SodaTable();
+        fountain = Fountain();
+        world.addAll([_sodaTable!, fountain!]);
+      }
     }
     if (biz.tier >= 3 && chiliPot == null) {
       chiliPot = ChiliPot(at: art?.chiliSpot);
@@ -155,10 +160,11 @@ class DoughGame extends FlameGame {
     const spots = {'cook': [-150.0, -105.0], 'server': [285.0, 125.0], 'fizz': [-275.0, -115.0]};
     for (final e in spots.entries) {
       if (biz.hasStaff(e.key) && !staff.containsKey(e.key)) {
-        final w = Worker(e.value[0], e.value[1], PersonLook.random(_rnd));
+        final uv = art != null ? LevelArt.staffUV[e.key]! : (e.value[0], e.value[1]);
+        final w = Worker(uv.$1, uv.$2, PersonLook.random(_rnd), role: e.key);
         staff[e.key] = w;
         world.add(w);
-        world.add(happyBurst(Vector2(iso(e.value[0], e.value[1]).dx, iso(e.value[0], e.value[1]).dy - 100)));
+        world.add(happyBurst(Vector2(iso(uv.$1, uv.$2).dx, iso(uv.$1, uv.$2).dy - 100)));
       }
     }
   }
