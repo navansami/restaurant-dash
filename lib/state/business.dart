@@ -33,7 +33,7 @@ class Business extends ChangeNotifier {
   double dayTime = 0;
   int tier = 1;
   Map<String, int> owned = {}; // upgrade id -> level
-  Map<Supply, int> stock = {Supply.dogs: 15, Supply.cups: 0, Supply.chili: 0};
+  Map<Supply, int> stock = {Supply.dogs: 100, Supply.cups: 0, Supply.chili: 0};
   double invested = 0;
 
   double _todayRevenue = 0;
@@ -216,8 +216,8 @@ class Business extends ChangeNotifier {
     invested += cost;
     if (u.kind == UpgradeKind.tier) {
       tier = int.parse(u.id.substring(4));
-      if (tier == 2) stock[Supply.cups] = (stock[Supply.cups] ?? 0) + 10;
-      if (tier == 3) stock[Supply.chili] = (stock[Supply.chili] ?? 0) + 10;
+      if (tier == 2) stock[Supply.cups] = (stock[Supply.cups] ?? 0) + 50;
+      if (tier == 3) stock[Supply.chili] = (stock[Supply.chili] ?? 0) + 50;
     } else {
       owned[u.id] = lvl(u.id) + 1;
     }

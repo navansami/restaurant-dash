@@ -13,9 +13,9 @@ enum Item {
 
 /// Ingredients the player must keep in stock.
 enum Supply {
-  dogs('Dogs & Buns', 10, 12),
-  cups('Soda Cups', 10, 6),
-  chili('Chili', 10, 15);
+  dogs('Dogs & Buns', 100, 5),
+  cups('Soda Cups', 100, 3),
+  chili('Chili', 100, 8);
 
   final String label;
   final int packSize;
@@ -71,7 +71,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Add a soda fountain. Customers start ordering drinks and combos.',
     kind: UpgradeKind.tier,
     icon: Icons.local_drink,
-    costs: [300],
+    costs: [150],
   ),
   UpgradeDef(
     id: 'tier3',
@@ -79,7 +79,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Add a chili pot. Top a hot dog to make a \$7 Chili Dog.',
     kind: UpgradeKind.tier,
     icon: Icons.soup_kitchen,
-    costs: [1200],
+    costs: [600],
     requiresTier: 2,
   ),
   UpgradeDef(
@@ -88,7 +88,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'A bigger stand: 5 queue spots, +40% customers, +20% prices. Higher rent.',
     kind: UpgradeKind.tier,
     icon: Icons.storefront,
-    costs: [3000],
+    costs: [1500],
     requiresTier: 3,
   ),
   // ---- Equipment ----
@@ -98,7 +98,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Cook one more dog at a time.',
     kind: UpgradeKind.equipment,
     icon: Icons.outdoor_grill,
-    costs: [150, 450],
+    costs: [60, 200],
   ),
   UpgradeDef(
     id: 'turbo',
@@ -106,7 +106,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Dogs cook 20% faster per level.',
     kind: UpgradeKind.equipment,
     icon: Icons.local_fire_department,
-    costs: [250, 700],
+    costs: [100, 300],
   ),
   UpgradeDef(
     id: 'warmer',
@@ -114,7 +114,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Cooked dogs take twice as long to burn.',
     kind: UpgradeKind.equipment,
     icon: Icons.thermostat,
-    costs: [120],
+    costs: [60],
   ),
   UpgradeDef(
     id: 'counter',
@@ -122,7 +122,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'One more serving spot on the counter per level.',
     kind: UpgradeKind.equipment,
     icon: Icons.table_restaurant,
-    costs: [100, 350],
+    costs: [50, 150],
   ),
   UpgradeDef(
     id: 'music',
@@ -130,7 +130,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Good tunes: customers wait 20% longer.',
     kind: UpgradeKind.equipment,
     icon: Icons.speaker,
-    costs: [200],
+    costs: [100],
   ),
   UpgradeDef(
     id: 'sign',
@@ -138,7 +138,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: '+25% customers per level.',
     kind: UpgradeKind.equipment,
     icon: Icons.lightbulb,
-    costs: [300, 900],
+    costs: [150, 450],
   ),
   UpgradeDef(
     id: 'premium',
@@ -146,7 +146,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Hot dogs sell for \$1.50 more and reviews improve faster.',
     kind: UpgradeKind.equipment,
     icon: Icons.workspace_premium,
-    costs: [400],
+    costs: [200],
   ),
   UpgradeDef(
     id: 'supplier',
@@ -154,7 +154,7 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Supplies restock automatically when they run low.',
     kind: UpgradeKind.equipment,
     icon: Icons.inventory,
-    costs: [250],
+    costs: [100],
   ),
   // ---- Staff ----
   UpgradeDef(
@@ -163,8 +163,8 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Puts dogs on the grill and moves them to the counter.',
     kind: UpgradeKind.staff,
     icon: Icons.person,
-    costs: [200],
-    wage: 20,
+    costs: [100],
+    wage: 12,
   ),
   UpgradeDef(
     id: 'server',
@@ -172,8 +172,8 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Hands finished orders to waiting customers.',
     kind: UpgradeKind.staff,
     icon: Icons.room_service,
-    costs: [350],
-    wage: 30,
+    costs: [150],
+    wage: 18,
   ),
   UpgradeDef(
     id: 'fizz',
@@ -181,9 +181,9 @@ const hotdogUpgrades = <UpgradeDef>[
     description: 'Pours sodas and adds chili when orders need them.',
     kind: UpgradeKind.staff,
     icon: Icons.emoji_people,
-    costs: [300],
+    costs: [150],
     requiresTier: 2,
-    wage: 25,
+    wage: 15,
   ),
 ];
 

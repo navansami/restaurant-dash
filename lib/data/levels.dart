@@ -62,9 +62,9 @@ const levels = <LevelDef>[
     tagline: 'One cart, one grill, one dream.',
     icon: Icons.fastfood,
     art: 'l1_cart',
-    targetValuation: 6000,
+    targetValuation: 4000,
     startCash: 40,
-    parDays: 30,
+    parDays: 20,
     playable: true,
     theme: LevelTheme(
       skyTop: Color(0xFF4FC3F7),
