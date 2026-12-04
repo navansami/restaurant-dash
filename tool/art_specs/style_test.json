@@ -1,0 +1,35 @@
+[
+ {
+  "name": "l1_background",
+  "size": "2048x1152",
+  "quality": "high",
+  "prompt": "Mobile game environment art, isometric view (classic 2:1 dimetric angle, camera looking down at about 30 degrees), a sunny city street corner plaza in a cheerful downtown. A row of charming colorful shopfronts with striped awnings, flower boxes and warm windows runs along the back (upper right half). The center of the image is a large EMPTY open plaza paved with warm cream and terracotta tiles, completely clear of objects (space reserved for a food cart and a queue of customers). A sidewalk and a two-lane asphalt road with yellow lane markings and a white zebra crosswalk run diagonally along the bottom-left edge of the image, from the left edge down to the bottom edge. Leafy round trees in square planters, old-fashioned street lamps, flower planters and a wooden bench placed only at the outer edges. Warm late-afternoon sunlight from the upper left, soft shadows, ambient occlusion. Stylized 3D rendered look of a premium casual mobile tycoon game (Township, Cooking Fever, Hay Day quality): smooth rounded shapes, rich saturated but harmonious colors, soft global illumination, crisp details. No people, no vehicles, no food cart, no text, no logos, no UI."
+ },
+ {
+  "name": "title_keyart",
+  "size": "2048x896",
+  "quality": "high",
+  "prompt": "Key art title screen illustration for a cozy restaurant tycoon mobile game about going from rags to riches. Stylized 3D cartoon render, cinematic composition. Left foreground: a cheerful young street chef in a white chef hat and red apron proudly standing beside a small red-and-white hotdog cart with a striped umbrella, steam rising from sizzling hotdogs. A winding glowing road leads from the cart into the distance on the right, passing a food truck, a cozy coffee shop, a pizza place, and culminating in a magnificent grand golden palace restaurant on a hill glowing with warm light and a large golden star above it. Magical golden hour sky with warm orange, pink and purple gradient, soft volumetric light rays, floating sparkles and gold coins. The center-top third of the image is calmer open sky with soft clouds (space for a game logo). Rich saturated harmonious colors, soft global illumination, depth of field, premium polished mobile game marketing art. No text, no letters, no logos, no watermark."
+ },
+ {
+  "name": "l1_cart",
+  "size": "1024x1024",
+  "quality": "medium",
+  "background": "transparent",
+  "prompt": "Single game asset on a fully transparent background: a charming street hotdog cart shown in isometric view (2:1 dimetric, the long front side facing the bottom-left), stylized 3D casual mobile game render. Red and white painted cart body on two black wheels with a push handle on the left end, a long flat stainless-steel griddle on top that is EMPTY (no food), condiment bottles (ketchup, mustard) at the right end, a large red-and-white striped umbrella on a pole above the back of the cart. The long side panel facing the viewer is a plain blank cream-colored sign area with no text. Soft lighting from upper left, gentle ambient occlusion, rounded friendly shapes, crisp clean edges. Isolated object, no ground, no cast shadow, no text."
+ },
+ {
+  "name": "chef",
+  "size": "1024x1024",
+  "quality": "medium",
+  "background": "transparent",
+  "prompt": "Single game character on a fully transparent background: a cheerful friendly street-food chef, full body, standing pose, three-quarter view facing the bottom-left, stylized 3D cartoon mobile game character (big expressive eyes, slightly oversized head, chibi-leaning proportions about 3 heads tall). Tall white chef hat, white chef jacket, red apron, holding tongs, big confident smile. Soft lighting from upper left, clean rounded shapes, crisp edges, vibrant colors. Isolated, centered, no ground, no shadow, no text."
+ },
+ {
+  "name": "customers",
+  "size": "1536x1024",
+  "quality": "medium",
+  "background": "transparent",
+  "prompt": "Game character sprite sheet on a fully transparent background: four different city pedestrians standing side by side in one row with wide empty gaps between them, each full body from head to feet, standing pose, three-quarter view facing the bottom-right, stylized 3D cartoon mobile game characters (big expressive eyes, slightly oversized heads, chibi-leaning proportions about 3 heads tall), all the same height and scale. Left to right: 1) a young woman in a yellow hoodie and jeans, 2) an older man with grey hair in a blue cardigan, 3) a teenage boy in a red cap and green jacket, 4) a businesswoman in a purple blazer with a ponytail. Friendly expressions. Soft lighting from upper left, crisp edges, vibrant harmonious colors. No ground, no shadows, no text."
+ }
+]

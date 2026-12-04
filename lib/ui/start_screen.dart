@@ -41,6 +41,7 @@ class _StartScreenState extends State<StartScreen> {
     // Kept in the top half so the on-screen keyboard never covers it.
     return Stage(
       child: TitleBackdrop(
+        image: const AssetImage('assets/art/title_keyart.jpg'),
         child: Column(children: [
           const SizedBox(height: 40),
           const TitleText(kGameTitle, size: 84),

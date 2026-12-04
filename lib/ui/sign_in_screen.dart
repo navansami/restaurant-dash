@@ -39,6 +39,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     return Stage(
       child: TitleBackdrop(
+        image: const AssetImage('assets/art/title_keyart.jpg'),
         child: Column(children: [
           const SizedBox(height: 56),
           const TitleText(kGameTitle, size: 104),

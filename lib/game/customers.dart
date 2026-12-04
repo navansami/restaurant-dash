@@ -5,14 +5,17 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 
 import '../data/hotdog_content.dart';
+import 'art.dart';
 import 'dough_game.dart';
 import 'effects.dart';
 import 'paint_utils.dart';
 
 enum CustomerState { arriving, waiting, leavingHappy, leavingAngry, passing }
 
-const sidewalkV = 340.0;
-const queueV = 210.0;
+/// Where people walk and queue, in floor units. Set per scene by DoughGame
+/// (the painted backgrounds put the sidewalk and plaza in different places).
+double sidewalkV = 340.0;
+double queueV = 210.0;
 const queueUs = [-150.0, -30.0, 90.0, 210.0, 330.0];
 const _enterU = -960.0;
 const _exitU = 1500.0;
@@ -31,6 +34,8 @@ class Customer extends PositionComponent with TapCallbacks, HasGameReference<Dou
   double _walk = 0;
   double _shake = 0;
   double _hop = 0;
+  bool _facingLeft = false;
+  final int sprite = Random().nextInt(4);
 
   Customer({required this.look, required this.order, required this.spot, required this.state, required this.uv})
       : speed = 150 + Random().nextDouble() * 50,
@@ -92,6 +97,8 @@ class Customer extends PositionComponent with TapCallbacks, HasGameReference<Dou
         if (_path.isEmpty) _arrived();
       } else {
         uv += d.normalized() * step;
+        final dx = d.x - d.y; // screen-space x direction of travel
+        if (dx.abs() > 1) _facingLeft = dx < 0;
       }
       _walk += dt * 11;
       _syncPosition();
@@ -138,12 +145,31 @@ class Customer extends PositionComponent with TapCallbacks, HasGameReference<Dou
     final feet = Offset(size.x / 2, size.y);
     final shakeX = _shake > 0 ? sin(_shake * 60) * 5 : 0.0;
     final hop = -sin(_hop * pi) * 26;
+    final art = game.art;
+    final h = 205 * look.scale;
     c.save();
     c.translate(shakeX, 0);
-    drawPerson(c, feet, look, walk: _path.isEmpty ? 0 : _walk, mood: mood, bob: hop);
+    if (art != null) {
+      final walking = _path.isNotEmpty;
+      final step = walking ? sin(_walk) : 0.0;
+      // soft shadow
+      c.drawOval(Rect.fromCenter(center: feet, width: 64, height: 16), fill(const Color(0x33000000)));
+      final angry = mood == Mood.angry || mood == Mood.worried;
+      LevelArt.drawSprite(c, art.people[sprite], feet + Offset(0, hop - step.abs() * 5), h,
+          flip: _facingLeft,
+          tilt: step * 0.04,
+          paint: Paint()
+            ..filterQuality = FilterQuality.medium
+            ..colorFilter = angry
+                ? ColorFilter.mode(
+                    Color.fromRGBO(255, 60, 60, mood == Mood.angry ? 0.35 : 0.15), BlendMode.srcATop)
+                : null);
+    } else {
+      drawPerson(c, feet, look, walk: _path.isEmpty ? 0 : _walk, mood: mood, bob: hop);
+    }
     c.restore();
     if (state == CustomerState.waiting || state == CustomerState.arriving) {
-      _drawBubble(c, Offset(size.x / 2 + shakeX, size.y - 205 * look.scale));
+      _drawBubble(c, Offset(size.x / 2 + shakeX, size.y - (art != null ? h + 8 : 205 * look.scale)));
     }
     if (state == CustomerState.leavingAngry) {
       final steam = Paint()

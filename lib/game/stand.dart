@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 
 import '../data/hotdog_content.dart';
+import 'art.dart';
 import 'dough_game.dart';
 import 'effects.dart';
 import 'paint_utils.dart';
@@ -29,6 +30,11 @@ class CartBody extends Component with HasGameReference<DoughGame> {
   void render(Canvas c) {
     final tier = game.biz.tier;
     final deluxe = tier >= 4;
+    final art = game.art;
+    if (art != null) {
+      _renderArt(c, art, tier, deluxe);
+      return;
+    }
     final body = deluxe ? const Color(0xFFD62828) : const Color(0xFFE63946);
     drawIsoShadow(c, -170, 170, -55, 55);
     // back wheels peek out
@@ -69,6 +75,21 @@ class CartBody extends Component with HasGameReference<DoughGame> {
         deluxe ? const Color(0xFFFFE066) : const Color(0xFFFFFFFF), maxWidth: 320);
     if (deluxe) _bulbs(c);
     _umbrella(c, deluxe);
+  }
+
+  void _renderArt(Canvas c, LevelArt art, int tier, bool deluxe) {
+    final r = art.cartRect;
+    // soft contact shadow under the wheels
+    c.drawOval(
+      Rect.fromCenter(center: Offset(r.center.dx, r.bottom - r.height * 0.05), width: r.width * 0.9, height: r.height * 0.14),
+      Paint()
+        ..color = const Color(0x55000000)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
+    );
+    c.drawImageRect(art.cart, Rect.fromLTWH(0, 0, art.cart.width.toDouble(), art.cart.height.toDouble()), r,
+        Paint()..filterQuality = FilterQuality.medium);
+    final title = "${game.profile.name.toUpperCase()}'S ${tier >= 3 ? 'GOURMET ' : ''}DOGS";
+    art.drawCartTitle(c, title, deluxe ? const Color(0xFFB8860B) : const Color(0xFFD62828));
   }
 
   void _wheel(Canvas c, Offset p) {
@@ -128,6 +149,28 @@ class CounterTable extends Component with HasGameReference<DoughGame> {
 
   @override
   void render(Canvas c) {
+    final art = game.art;
+    if (art != null) {
+      final r = art.counterRect;
+      c.drawOval(
+        Rect.fromCenter(center: Offset(r.center.dx, r.bottom - r.height * 0.1), width: r.width * 0.85, height: r.height * 0.16),
+        Paint()
+          ..color = const Color(0x44000000)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12),
+      );
+      c.drawImageRect(art.counter, Rect.fromLTWH(0, 0, art.counter.width.toDouble(), art.counter.height.toDouble()), r,
+          Paint()..filterQuality = FilterQuality.medium);
+      final slots = game.biz.counterSlots;
+      for (var i = 0; i < slots && i < 6; i++) {
+        final p = art.plateSpot(i);
+        c.drawOval(Rect.fromCenter(center: p + const Offset(0, 3), width: 60, height: 24), fill(const Color(0x33000000)));
+        c.drawOval(Rect.fromCenter(center: p, width: 58, height: 24), fill(const Color(0xFFFDFDFD)));
+        c.drawOval(Rect.fromCenter(center: p, width: 40, height: 15), fill(const Color(0xFFEDEDED)));
+        final plate = i < game.counter.length ? game.counter[i] : null;
+        if (plate != null && plate.visible) drawItem(c, plate.item, p + const Offset(0, -10), s: 0.75);
+      }
+      return;
+    }
     drawIsoShadow(c, 195, 365, -55, 55);
     for (final u in [205.0, 350.0]) {
       for (final v in [-45.0, 40.0]) {
@@ -181,9 +224,9 @@ class GrillSlot extends PositionComponent with TapCallbacks, HasGameReference<Do
   double t = 0;
   double _smoke = 0;
 
-  GrillSlot(this.index)
+  GrillSlot(this.index, {Offset? at})
       : super(
-          position: Vector2(iso(grillUs[index], 0, cartTop).dx, iso(grillUs[index], 0, cartTop).dy),
+          position: Vector2((at ?? iso(grillUs[index], 0, cartTop)).dx, (at ?? iso(grillUs[index], 0, cartTop)).dy),
           size: Vector2(96, 80),
           anchor: Anchor.center,
           priority: depthOf(0, 0) + 1 + index,
@@ -349,9 +392,9 @@ class Fountain extends PositionComponent with TapCallbacks, HasGameReference<Dou
 /// Tops a plain hot dog on the counter with chili (from tier 3).
 class ChiliPot extends PositionComponent with TapCallbacks, HasGameReference<DoughGame> {
   double _t = 0;
-  ChiliPot()
+  ChiliPot({Offset? at})
       : super(
-          position: Vector2(iso(118, 0, cartTop).dx, iso(118, 0, cartTop).dy - 18),
+          position: Vector2((at ?? iso(118, 0, cartTop)).dx, (at ?? iso(118, 0, cartTop)).dy - 18),
           size: Vector2(90, 80),
           anchor: Anchor.center,
           priority: depthOf(0, 0) + 5,
@@ -408,9 +451,17 @@ class Worker extends Component with HasGameReference<DoughGame> {
   void render(Canvas c) {
     final hop = -sin(_bounce * pi) * 14;
     final breathe = sin(_t * 2.4) * 1.5;
-    drawPerson(c, iso(u, v), look, chef: chef, apron: !chef, mood: Mood.happy, bob: hop + breathe);
+    final art = game.art;
+    final height = chef ? 250.0 : 215.0;
+    if (art != null) {
+      LevelArt.drawSprite(c, art.chef, iso(u, v) + Offset(0, hop + breathe), height * (1 + breathe / 300));
+    } else {
+      drawPerson(c, iso(u, v), look, chef: chef, apron: !chef, mood: Mood.happy, bob: hop + breathe);
+    }
     if (nameTag != null) {
-      final head = iso(u, v) + Offset(0, (chef ? -230 : -190) * look.scale + hop);
+      final head = iso(u, v) +
+          (art != null ? Offset(-height * 0.42, -height * 0.86) : Offset(0, (chef ? -230 : -190) * look.scale)) +
+          Offset(0, hop);
       final tp = TextPainterCache.get(nameTag!, 18, const Color(0xFFFFFFFF));
       final r = RRect.fromRectAndRadius(
           Rect.fromCenter(center: head, width: tp.width + 22, height: tp.height + 8), const Radius.circular(14));

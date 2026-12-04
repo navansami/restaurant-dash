@@ -10,6 +10,7 @@ import '../audio/sfx.dart';
 import '../data/hotdog_content.dart';
 import '../state/business.dart';
 import '../state/profile.dart';
+import 'art.dart';
 import 'customers.dart';
 import 'effects.dart';
 import 'paint_utils.dart';
@@ -61,10 +62,18 @@ class DoughGame extends FlameGame {
   /// more of the street around it instead of black bars.
   double _fitZoom = 1;
 
+  /// Painted art for this level, or null to use code-drawn art.
+  LevelArt? art;
+
+  /// Painted backgrounds are cropped to fill the screen ("cover"); the
+  /// code-drawn world extends past the edges, so it is fitted ("contain").
+  double _zoomFor(Vector2 s) =>
+      art != null ? max(s.x / kWorldW, s.y / kWorldH) : min(s.x / kWorldW, s.y / kWorldH);
+
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    _fitZoom = min(size.x / kWorldW, size.y / kWorldH);
+    _fitZoom = _zoomFor(size);
     _applyZoom();
   }
 
@@ -78,35 +87,45 @@ class DoughGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
+    images.prefix = 'assets/art/';
+    art = await LevelArt.loadLevel1(images);
+    _fitZoom = _zoomFor(size);
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.position = Vector2(kWorldW / 2, kWorldH / 2);
     _applyZoom();
 
     final theme = biz.level.theme;
-    world.addAll([
-      Backdrop(theme),
-      Ground(theme),
-      Shopfront(-440, 220, 300, const Color(0xFFFFADAD), const Color(0xFFE63946)),
-      Shopfront(-200, 220, 250, const Color(0xFFCAFFBF), const Color(0xFF2A9D8F)),
-      Shopfront(40, 220, 290, const Color(0xFFFFD6A5), const Color(0xFFF77F00)),
-      Shopfront(280, 220, 230, const Color(0xFFBDB2FF), const Color(0xFF7209B7)),
-      Tree(-470, -200),
-      Tree(-440, 150, 0.9),
-      Tree(640, 170, 1.05),
-      Lamp(-560, 400),
-      Lamp(110, 400),
-      Lamp(620, 400),
-      Planter(470, -80, const Color(0xFFFF4D6D)),
-      Planter(-470, 20, const Color(0xFF9B5DE5)),
-      Bench(540, -230),
-      Hydrant(-60, 398),
-      Car(-1500, 485, 240, const Color(0xFF3A86FF)),
-      Car(300, 575, -210, const Color(0xFFFFBE0B)),
-      CartBody(),
-      CounterTable(),
-      _HintArrow(),
-    ]);
-    owner = Worker(10, -105, const PersonLook(Color(0xFFF1C27D), Color(0xFFFFFFFF), Color(0xFF2B2D42), Color(0xFF2B1B17), 0),
+    final a = art;
+    sidewalkV = a != null ? LevelArt.sidewalkV : 340;
+    queueV = a != null ? LevelArt.queueV : 210;
+    if (a != null) {
+      world.addAll([ArtBackdrop(a.background), CartBody(), CounterTable(), _HintArrow()]);
+    } else {
+      world.addAll([
+        Backdrop(theme),
+        Ground(theme),
+        Shopfront(-440, 220, 300, const Color(0xFFFFADAD), const Color(0xFFE63946)),
+        Shopfront(-200, 220, 250, const Color(0xFFCAFFBF), const Color(0xFF2A9D8F)),
+        Shopfront(40, 220, 290, const Color(0xFFFFD6A5), const Color(0xFFF77F00)),
+        Shopfront(280, 220, 230, const Color(0xFFBDB2FF), const Color(0xFF7209B7)),
+        Tree(-470, -200),
+        Tree(-440, 150, 0.9),
+        Tree(640, 170, 1.05),
+        Lamp(-560, 400),
+        Lamp(110, 400),
+        Lamp(620, 400),
+        Planter(470, -80, const Color(0xFFFF4D6D)),
+        Planter(-470, 20, const Color(0xFF9B5DE5)),
+        Bench(540, -230),
+        Hydrant(-60, 398),
+        Car(-1500, 485, 240, const Color(0xFF3A86FF)),
+        Car(300, 575, -210, const Color(0xFFFFBE0B)),
+        CartBody(),
+        CounterTable(),
+        _HintArrow(),
+      ]);
+    }
+    owner = Worker(a != null ? LevelArt.chefUV.$1 : 10, a != null ? LevelArt.chefUV.$2 : -105, const PersonLook(Color(0xFFF1C27D), Color(0xFFFFFFFF), Color(0xFF2B2D42), Color(0xFF2B1B17), 0),
         chef: true, nameTag: profile.name);
     world.add(owner);
     spawner = CustomerSpawner();
@@ -117,7 +136,7 @@ class DoughGame extends FlameGame {
   // ------------------------------------------------------------- stations
   void _syncStations() {
     while (grills.length < biz.grillSlots && grills.length < grillUs.length) {
-      final g = GrillSlot(grills.length);
+      final g = GrillSlot(grills.length, at: art?.grillSpot(grills.length));
       grills.add(g);
       world.add(g);
     }
@@ -130,7 +149,7 @@ class DoughGame extends FlameGame {
       world.addAll([_sodaTable!, fountain!]);
     }
     if (biz.tier >= 3 && chiliPot == null) {
-      chiliPot = ChiliPot();
+      chiliPot = ChiliPot(at: art?.chiliSpot);
       world.add(chiliPot!);
     }
     const spots = {'cook': [-150.0, -105.0], 'server': [285.0, 125.0], 'fizz': [-275.0, -115.0]};
@@ -225,6 +244,11 @@ class DoughGame extends FlameGame {
 
   // -------------------------------------------------------------- counter
   Vector2 counterPos(int i) {
+    final a = art;
+    if (a != null) {
+      final p = a.plateSpot(i);
+      return Vector2(p.dx, p.dy - 10);
+    }
     final s = counterSpots[i];
     final p = iso(s[0], s[1], counterTop);
     return Vector2(p.dx, p.dy - 10);
