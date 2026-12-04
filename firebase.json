@@ -1,1 +1,41 @@
-{"firestore":{"rules":"firestore.rules"},"hosting":{"public":"build/web","ignore":["firebase.json","**/.*"],"rewrites":[{"source":"**","destination":"/index.html"}]},"flutter":{"platforms":{"android":{"default":{"projectId":"restaurant-dash-game","appId":"1:481131962180:android:f22590ba3de8cdcbdd0111","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"restaurant-dash-game","configurations":{"android":"1:481131962180:android:f22590ba3de8cdcbdd0111","ios":"1:481131962180:ios:bf6608a2c7c6655bdd0111","web":"1:481131962180:web:8415842faae19743dd0111"}}}}}}
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": ["firebase.json", "**/.*"],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      {
+        "source": "**/*.@(html|js|mjs|json|wasm)",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      },
+      {
+        "source": "/",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+      }
+    ]
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "restaurant-dash-game",
+          "appId": "1:481131962180:android:f22590ba3de8cdcbdd0111",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "restaurant-dash-game",
+          "configurations": {
+            "android": "1:481131962180:android:f22590ba3de8cdcbdd0111",
+            "ios": "1:481131962180:ios:bf6608a2c7c6655bdd0111",
+            "web": "1:481131962180:web:8415842faae19743dd0111"
+          }
+        }
+      }
+    }
+  }
+}
