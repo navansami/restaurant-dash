@@ -19,7 +19,7 @@ class StartScreen extends StatefulWidget {
 }
 
 class _StartScreenState extends State<StartScreen> with SingleTickerProviderStateMixin {
-  final _name = TextEditingController();
+  late final _name = TextEditingController(text: widget.app.auth.suggestedName ?? '');
   late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 3))
     ..repeat();
 
@@ -57,7 +57,7 @@ class _StartScreenState extends State<StartScreen> with SingleTickerProviderStat
           Positioned.fill(
             child: AnimatedBuilder(
               animation: _anim,
-              builder: (_, _) => CustomPaint(painter: _FoodRain(_anim.value)),
+              builder: (_, _) => CustomPaint(painter: FoodRain(_anim.value)),
             ),
           ),
           Center(
@@ -113,9 +113,9 @@ class _StartScreenState extends State<StartScreen> with SingleTickerProviderStat
 }
 
 /// Hot dogs and sodas tumbling down the title screen.
-class _FoodRain extends CustomPainter {
+class FoodRain extends CustomPainter {
   final double t;
-  _FoodRain(this.t);
+  FoodRain(this.t);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -133,5 +133,5 @@ class _FoodRain extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FoodRain old) => old.t != t;
+  bool shouldRepaint(FoodRain old) => old.t != t;
 }

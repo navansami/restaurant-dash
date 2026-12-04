@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_config.dart';
 import '../data/levels.dart';
 import '../state/profile.dart';
+import 'account_panel.dart';
 import 'common.dart';
 import 'game_screen.dart';
 
@@ -18,6 +19,7 @@ class MapScreen extends StatefulWidget {
 
 class _MapScreenState extends State<MapScreen> {
   bool _showPerks = false;
+  bool _showAccount = false;
 
   Profile get profile => widget.app.profile;
 
@@ -54,6 +56,8 @@ class _MapScreenState extends State<MapScreen> {
             right: 50,
             top: 44,
             child: Row(children: [
+              AccountButton(app: widget.app, onTap: () => setState(() => _showAccount = true)),
+              const SizedBox(width: 16),
               Pill(
                 child: Row(children: [
                   const Icon(Icons.star_rounded, color: Color(0xFFFFD60A), size: 32),
@@ -104,6 +108,11 @@ class _MapScreenState extends State<MapScreen> {
             _PerkTree(
               app: widget.app,
               onClose: () => setState(() => _showPerks = false),
+            ),
+          if (_showAccount)
+            AccountPanel(
+              app: widget.app,
+              onClose: () => setState(() => _showAccount = false),
             ),
         ]),
       ),

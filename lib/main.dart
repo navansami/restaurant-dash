@@ -1,23 +1,23 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_config.dart';
 import 'audio/sfx.dart';
+import 'firebase_options.dart';
+import 'services/auth_service.dart';
 import 'state/profile.dart';
+import 'ui/auth_gate.dart';
 import 'ui/common.dart';
-import 'ui/map_screen.dart';
-import 'ui/start_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Landscape only on mobile; on the web the Stage widget asks to rotate.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final profile = Profile();
-  final repo = LocalSaveRepository();
-  final saved = await repo.load();
-  if (saved != null) profile.loadJson(saved);
-  final app = AppServices(profile, repo, Sfx(profile));
+  final app = AppServices(profile, Sfx(profile), AuthService());
 
   runApp(DoughApp(app: app));
 }
@@ -32,7 +32,7 @@ class DoughApp extends StatelessWidget {
       title: kGameTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(colorSchemeSeed: const Color(0xFFFF5400), useMaterial3: true),
-      home: app.profile.name.isEmpty ? StartScreen(app: app) : MapScreen(app: app),
+      home: AuthGate(app: app),
     );
   }
 }

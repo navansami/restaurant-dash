@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "481131962180",
+    "project_id": "restaurant-dash-game",
+    "storage_bucket": "restaurant-dash-game.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:481131962180:android:f22590ba3de8cdcbdd0111",
+        "android_client_info": {
+          "package_name": "com.rollingindough.food_dash_game"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXfzlTYACphIZPFsqRGuVxHLha3r3avCo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

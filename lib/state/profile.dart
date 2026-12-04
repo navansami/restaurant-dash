@@ -84,6 +84,20 @@ class Profile extends ChangeNotifier {
 
   void touch() => notifyListeners();
 
+  /// Clears everything, e.g. when a different account signs in.
+  void reset() {
+    loadJson(const {});
+    isPremium = false;
+    notifyListeners();
+  }
+
+  /// Set from the server-side entitlement; see CloudSaveRepository.watchPremium.
+  void setPremium(bool value) {
+    if (value == isPremium) return;
+    isPremium = value;
+    notifyListeners();
+  }
+
   Map<String, dynamic> toJson() => {
         'name': name,
         'mogulPoints': mogulPoints,
@@ -111,8 +125,8 @@ class Profile extends ChangeNotifier {
   }
 }
 
-/// Where the profile is stored. The local version is used for the prototype;
-/// a Firebase (Firestore + Auth) version will implement the same interface.
+/// Where the profile is stored: CloudSaveRepository for signed-in players,
+/// LocalSaveRepository when no account is attached.
 abstract class SaveRepository {
   Future<Map<String, dynamic>?> load();
   Future<void> save(Map<String, dynamic> data);

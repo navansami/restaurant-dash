@@ -1,18 +1,52 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../app_config.dart';
 import '../audio/sfx.dart';
+import '../services/auth_service.dart';
+import '../services/cloud_save.dart';
 import '../state/profile.dart';
 
 /// Shared services passed down to every screen.
 class AppServices {
   final Profile profile;
-  final SaveRepository repo;
   final Sfx sfx;
-  AppServices(this.profile, this.repo, this.sfx);
+  final AuthService auth;
+  SaveRepository repo = LocalSaveRepository();
+  StreamSubscription<bool>? _premiumSub;
+  String? _attachedUid;
+
+  AppServices(this.profile, this.sfx, this.auth);
 
   Future<void> save() => repo.save(profile.toJson());
+
+  /// Loads the signed-in account's progress and starts watching its premium
+  /// status. Safe to call again for the same account.
+  Future<void> attachAccount() async {
+    final uid = auth.uid;
+    if (_attachedUid == uid) return;
+    await _premiumSub?.cancel();
+    final cloud = CloudSaveRepository(uid);
+    repo = cloud;
+    profile.reset();
+    final saved = await cloud.load();
+    if (saved != null) profile.loadJson(saved);
+    _attachedUid = uid;
+    _premiumSub = cloud.watchPremium().listen(profile.setPremium);
+    if (saved != null) await save(); // push migrated or offline progress up
+  }
+
+  Future<void> signOut() async {
+    await save();
+    await _premiumSub?.cancel();
+    _premiumSub = null;
+    _attachedUid = null;
+    repo = LocalSaveRepository();
+    profile.reset();
+    await auth.signOut();
+  }
 }
 
 TextStyle fun(double size, {Color color = Colors.white, FontWeight weight = FontWeight.w700, List<Shadow>? shadows}) =>
