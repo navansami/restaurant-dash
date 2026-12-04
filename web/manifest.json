@@ -1,12 +1,13 @@
 {
-    "name": "food_dash_game",
-    "short_name": "food_dash_game",
+    "name": "Rolling in Dough",
+    "short_name": "Rolling in Dough",
     "start_url": ".",
-    "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "display": "fullscreen",
+    "display_override": ["fullscreen", "standalone"],
+    "background_color": "#1B1035",
+    "theme_color": "#1B1035",
+    "description": "Build a food empire from a hotdog cart to a Golden Star restaurant.",
+    "orientation": "landscape",
     "prefer_related_applications": false,
     "icons": [
         {

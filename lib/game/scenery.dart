@@ -10,6 +10,9 @@ import 'paint_utils.dart';
 /// Sky, sun, drifting clouds and two skyline layers that sway at different
 /// speeds for a gentle parallax depth effect.
 class Backdrop extends Component {
+  /// Horizontal extent of the sky, wide enough for 2.4:1 screens.
+  static const _skyL = kWorldW / 2 - 1150, _skyR = kWorldW / 2 + 1150;
+
   final LevelTheme theme;
   double _t = 0;
   final _rnd = Random(3);
@@ -23,7 +26,7 @@ class Backdrop extends Component {
   Future<void> onLoad() async {
     _clouds = List.generate(
         7,
-        (i) => _Cloud(_rnd.nextDouble() * kWorldW, 30 + _rnd.nextDouble() * 170, 0.6 + _rnd.nextDouble() * 0.8,
+        (i) => _Cloud(_skyL + _rnd.nextDouble() * (_skyR - _skyL), 30 + _rnd.nextDouble() * 170, 0.6 + _rnd.nextDouble() * 0.8,
             8 + _rnd.nextDouble() * 18));
     _farTowers = _towers(Random(11), 60, 230, 30);
     _nearTowers = _towers(Random(12), 90, 160, 60);
@@ -31,8 +34,8 @@ class Backdrop extends Component {
 
   List<Rect> _towers(Random r, double minH, double maxH, double baseY) {
     final out = <Rect>[];
-    var x = -80.0;
-    while (x < kWorldW + 80) {
+    var x = _skyL - 80;
+    while (x < _skyR + 80) {
       final w = 50 + r.nextDouble() * 70;
       final h = minH + r.nextDouble() * (maxH - minH);
       out.add(Rect.fromLTWH(x, 330 - h + baseY - 30, w, h + 60));
@@ -46,17 +49,17 @@ class Backdrop extends Component {
     _t += dt;
     for (final c in _clouds) {
       c.x += c.speed * dt;
-      if (c.x > kWorldW + 200) c.x = -200;
+      if (c.x > _skyR + 200) c.x = _skyL - 200;
     }
   }
 
   @override
   void render(Canvas canvas) {
-    final sky = Rect.fromLTWH(0, 0, kWorldW, 420);
+    final sky = Rect.fromLTRB(_skyL, -300, _skyR, 420);
     canvas.drawRect(
         sky,
         Paint()
-          ..shader = Gradient.linear(const Offset(0, 0), const Offset(0, 420), [theme.skyTop, theme.skyBottom]));
+          ..shader = Gradient.linear(const Offset(0, -300), const Offset(0, 420), [theme.skyTop, theme.skyBottom]));
     // sun with soft glow
     const sun = Offset(240, 95);
     canvas.drawCircle(sun, 120, Paint()..color = const Color(0x22FFF59D));
@@ -122,8 +125,8 @@ class Ground extends Component {
         Paint()..color = const Color(0xFF8BD17C));
     // grassy mounds on the horizon
     final hill = Paint()..color = const Color(0xFF6CC069);
-    for (var i = 0; i < 9; i++) {
-      c.drawCircle(Offset(-40 + i * 120.0, 390 - (i % 3) * 14), 90, hill);
+    for (var i = 0; i < 22; i++) {
+      c.drawCircle(Offset(-560 + i * 120.0, 390 - (i % 3) * 14), 90, hill);
     }
     // plaza tiles
     const step = 75.0;

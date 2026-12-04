@@ -55,7 +55,23 @@ class DoughGame extends FlameGame {
   final _rnd = Random();
 
   DoughGame({required this.biz, required this.profile, required this.sfx, required this.onRunEnded})
-      : super(camera: CameraComponent.withFixedResolution(width: kWorldW, height: kWorldH));
+      : super(camera: CameraComponent());
+
+  /// Zoom that fits the core 1600x900 scene; wider or taller screens see
+  /// more of the street around it instead of black bars.
+  double _fitZoom = 1;
+
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    _fitZoom = min(size.x / kWorldW, size.y / kWorldH);
+    _applyZoom();
+  }
+
+  void _applyZoom() {
+    final e = 1 - pow(1 - _intro, 3);
+    camera.viewfinder.zoom = _fitZoom * (1.18 - 0.18 * e);
+  }
 
   @override
   Color backgroundColor() => biz.level.theme.skyBottom;
@@ -64,7 +80,7 @@ class DoughGame extends FlameGame {
   Future<void> onLoad() async {
     camera.viewfinder.anchor = Anchor.center;
     camera.viewfinder.position = Vector2(kWorldW / 2, kWorldH / 2);
-    camera.viewfinder.zoom = 1.18;
+    _applyZoom();
 
     final theme = biz.level.theme;
     world.addAll([
@@ -382,8 +398,7 @@ class DoughGame extends FlameGame {
     // smooth intro zoom-out
     if (_intro < 1) {
       _intro = min(1, _intro + dt / 1.6);
-      final e = 1 - pow(1 - _intro, 3);
-      camera.viewfinder.zoom = 1.18 - 0.18 * e;
+      _applyZoom();
     }
     super.update(dt);
     if (_ended) return;

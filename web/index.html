@@ -1,58 +1,62 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="description" content="Build a food empire from a hotdog cart to a Golden Star restaurant.">
+  <!-- Cover the whole screen (notches included) and let the on-screen keyboard
+       float over the game instead of squashing it. -->
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=overlays-content">
+  <meta name="theme-color" content="#1B1035">
 
-  <!--
-    Uncomment the tag below to lay the app out underneath the parts of the
-    screen that the device obstructs, such as a display cutout, the rounded
-    corners of the screen, or a home indicator.
-
-    Without it, the browser keeps the app clear of them, and `SafeArea` and
-    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
-    screen, and it is up to the app to keep its own content out of the way,
-    which is what `SafeArea` is for.
-  -->
-  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
-
-  <!-- iOS meta tags & icons -->
+  <!-- Installed to the home screen, the game runs full screen (iOS + Android). -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="food_dash_game">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Rolling in Dough">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
-
-  <!-- Favicon -->
   <link rel="icon" type="image/png" href="favicon.png"/>
 
-  <title>food_dash_game</title>
+  <title>Rolling in Dough</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body { margin: 0; height: 100%; background: #1B1035; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+    #splash { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #4a1f8f 0%, #1B1035 70%); color: #FFD60A;
+      font: 700 clamp(28px, 6vw, 64px)/1.1 system-ui, sans-serif; transition: opacity .4s; z-index: 10; }
+    #splash .bar { margin-top: 28px; width: min(320px, 60vw); height: 10px; border-radius: 6px; background: #ffffff22; overflow: hidden; }
+    #splash .bar i { display: block; height: 100%; width: 40%; border-radius: 6px; background: #FFD60A; animation: load 1.1s ease-in-out infinite; }
+    @keyframes load { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
-
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <div id="splash">Rolling in Dough<div class="bar"><i></i></div></div>
+  <script>
+    // On phones and tablets, go full screen (hiding the address bar) and lock
+    // landscape on the first tap. Browsers only allow this after a tap.
+    (function () {
+      var touch = window.matchMedia('(pointer: coarse)').matches;
+      var standalone = window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches;
+      if (!touch || standalone) return;
+      function goFull() {
+        var el = document.documentElement;
+        if (document.fullscreenElement || !el.requestFullscreen) return;
+        el.requestFullscreen({ navigationUI: 'hide' }).then(function () {
+          if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {});
+        }).catch(function () {});
+      }
+      document.addEventListener('pointerup', goFull, true);
+      document.addEventListener('touchend', goFull, true);
+    })();
+    window.addEventListener('flutter-first-frame', function () {
+      var s = document.getElementById('splash');
+      s.style.opacity = '0';
+      setTimeout(function () { s.remove(); }, 450);
+    });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

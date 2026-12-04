@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_config.dart';
 import '../services/auth_service.dart';
 import 'common.dart';
-import 'start_screen.dart' show FoodRain;
+import 'title_backdrop.dart';
 
 /// Sign in with Google or email, or jump straight in as a guest.
 class SignInScreen extends StatefulWidget {
@@ -14,20 +14,12 @@ class SignInScreen extends StatefulWidget {
   State<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(seconds: 3))
-    ..repeat();
+class _SignInScreenState extends State<SignInScreen> {
   bool _emailMode = false;
   bool _busy = false;
   String? _error;
 
   AuthService get auth => widget.app.auth;
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
 
   Future<void> _run(Future<void> Function() action) async {
     setState(() {
@@ -46,39 +38,13 @@ class _SignInScreenState extends State<SignInScreen> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) {
     return Stage(
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            center: Alignment(0, -0.3),
-            radius: 1.2,
-            colors: [Color(0xFFFF9E00), Color(0xFFFF5400), Color(0xFF9D0208)],
-          ),
-        ),
-        child: Stack(children: [
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _anim,
-              builder: (_, _) => CustomPaint(painter: FoodRain(_anim.value)),
-            ),
-          ),
-          Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const TitleText(kGameTitle, size: 110),
-              const SizedBox(height: 4),
-              Text(kGameSubtitle, style: fun(32, shadows: textShadow)),
-              const SizedBox(height: 40),
-              Container(
-                width: 720,
-                padding: const EdgeInsets.all(30),
-                decoration: BoxDecoration(
-                  color: const Color(0xF2FFFFFF),
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 12))],
-                ),
-                child: _emailMode ? _emailPanel() : _choicePanel(),
-              ),
-            ]),
-          ),
+      child: TitleBackdrop(
+        child: Column(children: [
+          const SizedBox(height: 56),
+          const TitleText(kGameTitle, size: 104),
+          Text(kGameSubtitle, style: fun(30, shadows: textShadow)),
+          const SizedBox(height: 30),
+          GlassCard(child: _emailMode ? _emailPanel() : _choicePanel()),
         ]),
       ),
     );

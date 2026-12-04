@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -74,17 +75,31 @@ String money(double v) {
   return '${neg ? '-' : ''}\$$s';
 }
 
-/// Lays out a screen at the fixed 1600x900 landscape design size and scales
-/// it to fit, with a "rotate your device" message in portrait.
+/// Lays out a screen in design units and scales it to fill the screen, with a
+/// "rotate your device" message in portrait. The design is 1600x900 at
+/// 16:9; wider screens (most phones are ~20:9) get extra width, taller ones
+/// (tablets) extra height, so nothing is letterboxed. Layouts should anchor
+/// to the edges and keep key content inside the central 1600x900.
 class Stage extends StatelessWidget {
   final Widget child;
   final Color background;
   const Stage({super.key, required this.child, this.background = const Color(0xFF1B1035)});
 
+  /// The design-unit size used for a screen of [screen] logical pixels.
+  static Size designSize(Size screen) {
+    final aspect = screen.width / max(1.0, screen.height);
+    const maxAspect = 2.4; // beyond this (ultra-wide), letterbox
+    const minAspect = 4 / 3;
+    final a = aspect.clamp(minAspect, maxAspect);
+    return a >= kWorldW / kWorldH ? Size(kWorldH * a, kWorldH) : Size(kWorldW, kWorldW / a);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: background,
+      // The on-screen keyboard floats over the game instead of shrinking it.
+      resizeToAvoidBottomInset: false,
       body: LayoutBuilder(builder: (context, box) {
         if (box.maxHeight > box.maxWidth * 1.05) {
           return Center(
@@ -95,9 +110,10 @@ class Stage extends StatelessWidget {
             ]),
           );
         }
+        final d = designSize(box.biggest);
         return Center(
           child: FittedBox(
-            child: SizedBox(width: kWorldW, height: kWorldH, child: child),
+            child: SizedBox(width: d.width, height: d.height, child: child),
           ),
         );
       }),

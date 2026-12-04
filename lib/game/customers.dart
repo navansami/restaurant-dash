@@ -15,7 +15,7 @@ const sidewalkV = 340.0;
 const queueV = 210.0;
 const queueUs = [-150.0, -30.0, 90.0, 210.0, 330.0];
 const _enterU = -960.0;
-const _exitU = 900.0;
+const _exitU = 1500.0;
 
 class Customer extends PositionComponent with TapCallbacks, HasGameReference<DoughGame> {
   final PersonLook look;
